@@ -195,36 +195,59 @@ describe('yarn', () => {
   });
 
   describe('install', () => {
-    it('should use yarn install', () => {
-      spawnProcess.mockReset().mockReturnValue({ stdout: 'installed successfully', stderr: '' });
+    it('should use yarn classic install', () => {
+      spawnProcess.mockReset().mockReturnValue({ stdout: '1.22.0', stderr: '' });
 
       const result = yarnModule.install('myPath', {});
 
       expect(result).toBeUndefined();
-      expect(spawnProcess).toHaveBeenCalledTimes(1);
-      expect(spawnProcess).toHaveBeenCalledWith(
-        expect.stringMatching(/^yarn/),
-        [ 'install', '--frozen-lockfile', '--non-interactive' ],
-        {
-          cwd: 'myPath'
-        }
-      );
+      expect(spawnProcess).toHaveBeenCalledTimes(2);
+      expect(spawnProcess).toHaveBeenNthCalledWith(1, expect.stringMatching(/^yarn/), ['--version'], {
+        cwd: 'myPath'
+      });
+      expect(spawnProcess).toHaveBeenNthCalledWith(2, expect.stringMatching(/^yarn/), [
+        'install',
+        '--frozen-lockfile',
+        '--non-interactive'
+      ], {
+        cwd: 'myPath'
+      });
+    });
+
+    it('should use yarn 2 install', () => {
+      spawnProcess.mockReset().mockReturnValue({ stdout: '2.4.0', stderr: '' });
+
+      const result = yarnModule.install('myPath', {});
+
+      expect(result).toBeUndefined();
+      expect(spawnProcess).toHaveBeenCalledTimes(2);
+      expect(spawnProcess).toHaveBeenNthCalledWith(1, expect.stringMatching(/^yarn/), ['--version'], {
+        cwd: 'myPath'
+      });
+      expect(spawnProcess).toHaveBeenNthCalledWith(2, expect.stringMatching(/^yarn/), [
+        'install',
+        '--immutable',
+        '--immutable-cache'
+      ], {
+        cwd: 'myPath'
+      });
     });
 
     it('should use ignoreScripts option', () => {
-      spawnProcess.mockReset().mockReturnValue({ stdout: 'installed successfully', stderr: '' });
+      spawnProcess.mockReset().mockReturnValue({ stdout: '1.22.0', stderr: '' });
 
       const result = yarnModule.install('myPath', { ignoreScripts: true });
 
       expect(result).toBeUndefined();
-      expect(spawnProcess).toHaveBeenCalledTimes(1);
-      expect(spawnProcess).toHaveBeenCalledWith(
-        expect.stringMatching(/^yarn/),
-        [ 'install', '--frozen-lockfile', '--non-interactive', '--ignore-scripts' ],
-        {
-          cwd: 'myPath'
-        }
-      );
+      expect(spawnProcess).toHaveBeenCalledTimes(2);
+      expect(spawnProcess).toHaveBeenNthCalledWith(2, expect.stringMatching(/^yarn/), [
+        'install',
+        '--frozen-lockfile',
+        '--non-interactive',
+        '--ignore-scripts'
+      ], {
+        cwd: 'myPath'
+      });
     });
   });
 
