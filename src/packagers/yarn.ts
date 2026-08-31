@@ -114,7 +114,14 @@ export class Yarn implements Packager {
 
   install(cwd: string, packagerOptions?) {
     const command = /^win/.test(process.platform) ? 'yarn.cmd' : 'yarn';
-    const args = [ 'install', '--frozen-lockfile', '--non-interactive' ];
+    const args = [ 'install' ];
+
+    // Yarn 2 (berry) uses different install flags than Yarn 1 (classic)
+    if (this.isYarn2(cwd)) {
+      args.push('--immutable', '--immutable-cache');
+    } else {
+      args.push('--frozen-lockfile', '--non-interactive');
+    }
 
     // Convert supported packagerOptions
     if (packagerOptions?.ignoreScripts) {
@@ -122,6 +129,21 @@ export class Yarn implements Packager {
     }
 
     spawnProcess(command, args, { cwd });
+  }
+
+  /**
+   * Check whether the local Yarn is Yarn 2 (berry) or greater.
+   * Falls back to Yarn 1 flags on error to keep the default behaviour.
+   */
+  private isYarn2(cwd: string): boolean {
+    const command = /^win/.test(process.platform) ? 'yarn.cmd' : 'yarn';
+
+    try {
+      const { stdout } = spawnProcess(command, ['--version'], { cwd });
+      return parseInt(stdout, 10) >= 2;
+    } catch (_e) {
+      return false;
+    }
   }
 
   // "Yarn install" prunes automatically
